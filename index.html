@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="description" content="TripMate AI – دستیار هوشمند سفر به تمام کشورهای دنیا، رهنمای شهری با نقشه، رزرو پرواز و تاکسی، قبله‌یاب، مترجم صوتی دوطرفه و مدیریت بودجه." />
+  <title>TripMate AI – دستیار هوشمند سفر</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="TripMate AI" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --app-font: 'Vazirmatn', 'Plus Jakarta Sans', system-ui, sans-serif; }
+    body {
+      font-family: var(--app-font);
+      background: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .ltr-font { font-family: 'Plus Jakarta Sans', 'Vazirmatn', system-ui, sans-serif; }
+    .glass-header {
+      background: linear-gradient(135deg, #0f172a 0%, #0369a1 55%, #0284c7 100%);
+    }
+    .tab-btn.active {
+      color: #0284c7;
+      background: #e0f2fe;
+      font-weight: 700;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65); }
+      70% { transform: scale(1.03); box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .mic-recording { animation: pulseRing 1.4s infinite; }
+  </style>
+</head>
+<body class="min-h-screen pb-24 select-none sm:select-auto">
+
+  <!-- TOP HEADER -->
+  <header class="glass-header text-white sticky top-0 z-40 shadow-lg">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <!-- Secret 5-tap Logo Trigger for Owner Admin Panel -->
+      <div id="brandLogoTrigger" onclick="handleLogoTap()" class="flex items-center gap-2.5 cursor-pointer active:scale-95 transition" title="TripMate AI">
+        <div class="w-10 h-10 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/25 shadow-inner">
+          <svg class="w-6 h-6 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-extrabold text-base sm:text-lg tracking-tight">TripMate AI</h1>
+            <span id="proBadgeHeader" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-900">PRO</span>
+          </div>
+          <p id="appSubtitle" class="text-[11px] text-sky-100 opacity-90">دستیار هوشمند سفر جهانی</p>
+        </div>
+      </div>
+
+      <!-- Language Selector & Install Button -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <select id="uiLangSelect" onchange="changeAppLanguage(this.value)" aria-label="Language"
+          class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold rounded-xl px-2 py-2 border border-white/25 outline-none cursor-pointer">
+          <option value="fa" class="text-slate-900">فارسی / دری</option>
+          <option value="ps" class="text-slate-900">پښتو</option>
+          <option value="en" class="text-slate-900">English</option>
+          <option value="ar" class="text-slate-900">العربية</option>
+          <option value="tr" class="text-slate-900">Türkçe</option>
+          <option value="fr" class="text-slate-900">Français</option>
+          <option value="de" class="text-slate-900">Deutsch</option>
+          <option value="es" class="text-slate-900">Español</option>
+          <option value="ru" class="text-slate-900">Русский</option>
+          <option value="zh" class="text-slate-900">中文</option>
+          <option value="hi" class="text-slate-900">हिन्दी</option>
+          <option value="ur" class="text-slate-900">اردو</option>
+        </select>
+
+        <button onclick="openInstallModal()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs px-3 py-2 rounded-xl shadow flex items-center gap-1 active:scale-95 transition">
+          <span>📲</span>
+          <span data-i18n="installBtn">نصب اپ</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ACTIVE DESTINATION BAR -->
+  <div class="bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-3xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded-lg bg-sky-100 text-sky-800 font-bold" data-i18n="activeDestLabel">مقصد فعال:</span>
+        <span id="activeDestDisplay" class="font-extrabold text-slate-800">کابل، افغانستان 🇦🇫</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="activeCurrencyBadge" class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">AFN</span>
+        <button onclick="openProModal()" class="text-amber-600 hover:text-amber-700 font-bold underline" data-i18n="upgradeProShort">نسخه Pro</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-3xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
+
+    <!-- ==================== TAB 1: AI TRIP PLANNER ==================== -->
+    <section id="tab-planner" class="tab-panel space-y-4">
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900" data-i18n="plannerTitle">برنامه‌ریز هوشمند سفر (۱۹۵ کشور دنیا)</h2>
+            <p class="text-xs text-slate-500 mt-0.5" data-i18n="plannerDesc">کشور و شهر مورد نظر را جستجو یا انتخاب کنید تا برنامه روزبه‌روز ساخته شود.</p>
+          </div>
+          <span class="text-2xl">🧭</span>
+        </div>
+
+        <!-- Live Global Search -->
+        <div class="relative">
+          <input id="globalDestSearch" type="text" oninput="filterGlobalDestinations(this.value)"
+            placeholder="جستجوی نام کشور یا شهر (مثلاً: کابل، استانبول، دبی، پاریس، توکیو...)"
+            class="w-full rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-sky-500 px-4 py-3 text-sm outline-none transition" />
+          <div id="searchDropdown" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-60 overflow-y-auto z-30 divide-y divide-slate-100"></div>
+        </div>
+
+        <!-- Continent / Country / City Selectors -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="continentLabel">قاره / منطقه</label>
+            <select id="continentSelect" onchange="onContinentChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-bold text-slate-800 outline-none focus:border-sky-500"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="countryLabel">کشور</label>
+            <select id="countrySelect" onchange="onCountryChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-bold text-slate-800 outline-none focus:border-sky-500"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="cityLabel">شهر / ولایت</label>
+            <select id="citySelect" onchange="onCityChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-bold text-slate-800 outline-none focus:border-sky-500"></select>
+          </div>
+        </div>
+
+        <!-- Trip Parameters -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="daysLabel">مدت سفر (روز)</label>
+            <input id="tripDaysInput" type="number" min="1" max="30" value="3" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-center outline-none focus:border-sky-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="styleLabel">سبک سفر</label>
+            <select id="tripStyleSelect" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-bold outline-none focus:border-sky-500">
+              <option value="balanced">اقتصادی و فرهنگی</option>
+              <option value="family">خانوادگی و آرام</option>
+              <option value="luxury">لوکس و تفریحی</option>
+              <option value="medical">درمانی / کاری</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="travelersLabel">تعداد مسافر</label>
+            <input id="travelersInput" type="number" min="1" max="20" value="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-center outline-none focus:border-sky-500" />
+          </div>
+        </div>
+
+        <button onclick="generateTripPlan()" class="w-full bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 text-white font-extrabold text-sm py-3.5 rounded-2xl shadow-md active:scale-[0.99] transition flex items-center justify-center gap-2">
+          <span>✨</span>
+          <span data-i18n="generateBtn">تولید برنامه هوشمند سفر</span>
+        </button>
+      </div>
+
+      <!-- GENERATED PLAN OUTPUT -->
+      <div id="tripResultCard" class="hidden bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-sky-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h3 id="planOutputTitle" class="text-base font-extrabold text-slate-900"></h3>
+            <p id="planOutputMeta" class="text-xs text-slate-500 mt-0.5"></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="saveCurrentTripOffline()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm">
+              💾 ذخیره آفلاین
+            </button>
+            <button onclick="shareCurrentTrip()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3 py-2 rounded-xl">
+              📤 اشتراک‌گذاری
+            </button>
+          </div>
+        </div>
+        <div id="planDaysContainer" class="space-y-3"></div>
+        <div id="planChecklistBox" class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/70"></div>
+      </div>
+
+      <!-- Quick Install / Share Promo Card -->
+      <div class="bg-gradient-to-r from-slate-900 to-sky-900 text-white rounded-3xl p-4 flex items-center justify-between gap-3 shadow">
+        <div>
+          <p class="text-xs text-amber-300 font-bold">همیشه همراه شما — حتی بدون اینترنت</p>
+          <p class="text-sm font-extrabold mt-0.5">نصب اپلیکیشن روی صفحه اصلی گوشی و ارسال برای دوستان</p>
+        </div>
+        <button onclick="openInstallModal()" class="shrink-0 bg-amber-400 text-slate-950 font-extrabold text-xs px-3.5 py-2.5 rounded-xl shadow">
+          لینک نصب و QR
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CITY GUIDE & LIVE MAP ==================== -->
+    <section id="tab-guide" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900" data-i18n="guideTitle">رهنمای شهری و نقشه زنده جهانی</h2>
+            <p class="text-xs text-slate-500" id="guideCitySubtitle">جستجوی هتل، شفاخانه، سفارت‌خانه و مراکز فروش در شهر انتخابی</p>
+          </div>
+          <span class="text-2xl">🗺️</span>
+        </div>
+
+        <!-- Category Quick Buttons -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button onclick="searchMapCategory('hotels')" class="p-2.5 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-bold flex items-center gap-2">
+            <span>🏨</span><span>هتل‌ها و اقامتگاه</span>
+          </button>
+          <button onclick="searchMapCategory('hospitals')" class="p-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-900 text-xs font-bold flex items-center gap-2">
+            <span>🏥</span><span>شفاخانه و کلینیک</span>
+          </button>
+          <button onclick="searchMapCategory('embassies')" class="p-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold flex items-center gap-2">
+            <span>🏛️</span><span>سفارت‌خانه و قونسلگری</span>
+          </button>
+          <button onclick="searchMapCategory('shopping')" class="p-2.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center gap-2">
+            <span>🛍️</span><span>مراکز فروش و بازار</span>
+          </button>
+          <button onclick="searchMapCategory('exchange')" class="p-2.5 rounded-2xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 text-xs font-bold flex items-center gap-2">
+            <span>💱</span><span>صرافی و بانک</span>
+          </button>
+          <button onclick="searchMapCategory('restaurants')" class="p-2.5 rounded-2xl bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-900 text-xs font-bold flex items-center gap-2">
+            <span>🍽️</span><span>رستورانت و حلال</span>
+          </button>
+          <button onclick="searchMapCategory('airport')" class="p-2.5 rounded-2xl bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 text-cyan-900 text-xs font-bold flex items-center gap-2">
+            <span>✈️</span><span>میدان هوایی و ترمینال</span>
+          </button>
+          <button onclick="searchMapCategory('mosques')" class="p-2.5 rounded-2xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-900 text-xs font-bold flex items-center gap-2">
+            <span>🕌</span><span>مسجد و اماکن دیدنی</span>
+          </button>
+        </div>
+
+        <!-- Custom Place Search -->
+        <div class="flex gap-2">
+          <input id="customMapQuery" type="text" placeholder="جستجوی مکان خاص در این شهر (مثلاً: داروخانه شبانه‌روزی، شفاخانه دولتی...)"
+            class="flex-1 rounded-xl border border-slate-300 px-3 py-2.5 text-xs outline-none focus:border-sky-500" />
+          <button onclick="searchCustomMapPlace()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs px-4 py-2.5 rounded-xl">
+            جستجو
+          </button>
+        </div>
+
+        <!-- Embedded Interactive Map -->
+        <div class="rounded-2xl overflow-hidden border border-slate-300 bg-slate-100">
+          <iframe id="cityMapIframe" title="City Guide Map" class="w-full h-72 sm:h-80 border-0" loading="lazy"
+            src="https://maps.google.com/maps?q=Kabul%20Afghanistan&t=&z=12&ie=UTF8&iwloc=&output=embed"></iframe>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <span id="mapQueryBadge" class="text-xs font-bold text-slate-600">نمایش: کابل، افغانستان</span>
+          <a id="openExternalMapsLink" href="https://www.google.com/maps/search/?api=1&query=Kabul+Afghanistan" target="_blank" rel="noopener"
+            class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5">
+            <span>📍</span><span>باز کردن مسیریابی کامل در Google Maps</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: FLIGHTS & TAXIS ==================== -->
+    <section id="tab-transport" class="tab-panel hidden space-y-4">
+      <!-- Flight Booking Section -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">رزرو تکت طیاره و خطوط هوایی</h2>
+            <p class="text-xs text-slate-500">اتصال مستقیم به سایت‌های رسمی خطوط هوایی و موتورهای جستجوی پرواز</p>
+          </div>
+          <span class="text-2xl">✈️</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="flightOriginInput" type="text" value="Kabul (KBL)" placeholder="مبدا (مثلاً Kabul)"
+            class="rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-bold outline-none focus:border-sky-500" />
+          <input id="flightDestInput" type="text" value="Istanbul (IST)" placeholder="مقصد"
+            class="rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-bold outline-none focus:border-sky-500" />
+          <input id="flightDateInput" type="date"
+            class="rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-bold outline-none focus:border-sky-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button onclick="openFlightSearch('google')" class="bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs py-3 rounded-xl shadow-sm">
+            🔍 جستجوی ارزان‌ترین پرواز در Google Flights
+          </button>
+          <button onclick="openFlightSearch('skyscanner')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs py-3 rounded-xl shadow-sm">
+            🌐 مقایسه قیمت در Skyscanner
+          </button>
+        </div>
+
+        <div class="pt-2">
+          <p class="text-xs font-extrabold text-slate-700 mb-2">ارتباط مستقیم با شرکت‌های هوایی معتبر:</p>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-bold">
+            <a href="https://www.kamair.com" target="_blank" rel="noopener" class="p-2.5 rounded-xl border border-slate-200 hover:border-amber-400 bg-amber-50/50 flex items-center justify-between">
+              <span>✈️ Kam Air (کام‌ایر)</span><span>↗</span>
+            </a>
+            <a href="https://www.flyariana.com" target="_blank" rel="noopener" class="p-2.5 rounded-xl border border-slate-200 hover:border-sky-400 bg-sky-50/50 flex items-center justify-between">
+              <span>✈️ Ariana Afghan</span><span>↗</span>
+            </a>
+            <a href="https://www.turkishairlines.com" target="_blank" rel="noopener" class="p-2.5 rounded-xl border border-slate-200 hover:border-rose-400 bg-rose-50/50 flex items-center justify-between">
+              <span>✈️ Turkish Airlines</span><span>↗</span>
+            </a>
+            <a href="https://www.emirates.com" target="_blank" rel="noopener" class="p-2.5 rounded-xl border border-slate-200 hover:border-red-400 bg-red-50/50 flex items-center justify-between">
+              <span>✈️ Emirates</span><span>↗</span>
+            </a>
+            <a href="https://www.flydubai.com" target="_blank" rel="noopener" class="p-2.5 rounded-xl border border-slate-200 hover:border-orange-400 bg-orange-50/50 flex items-center justify-between">
+              <span>✈️ flydubai</span><span>↗</span>
+            </a>
+            <a href="https://www.qatarairways.com" target="_blank" rel="noopener" class="p-2.5 rounded-xl border border-slate-200 hover:border-purple-400 bg-purple-50/50 flex items-center justify-between">
+              <span>✈️ Qatar Airways</span><span>↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Taxi & Airport Transfer Section -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">تاکسیرانی آنلاین و ترانسفر میدان هوایی</h2>
+            <p class="text-xs text-slate-500">درخواست تاکسی معتبر در کشور مقصد و تخمین کرایه مسیر</p>
+          </div>
+          <span class="text-2xl">🚖</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-bold">
+          <a href="https://m.uber.com" target="_blank" rel="noopener" class="p-3 rounded-2xl bg-slate-900 text-white flex items-center justify-between">
+            <span>🚖 Uber (جهانی)</span><span>↗</span>
+          </a>
+          <a href="https://bolt.eu" target="_blank" rel="noopener" class="p-3 rounded-2xl bg-emerald-600 text-white flex items-center justify-between">
+            <span>🚖 Bolt (اروپا/آسیا)</span><span>↗</span>
+          </a>
+          <a href="https://www.careem.com" target="_blank" rel="noopener" class="p-3 rounded-2xl bg-green-600 text-white flex items-center justify-between">
+            <span>🚖 Careem (خاورمیانه)</span><span>↗</span>
+          </a>
+          <a href="https://taxi.yandex.com" target="_blank" rel="noopener" class="p-3 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-between">
+            <span>🚖 Yandex Go</span><span>↗</span>
+          </a>
+          <a href="https://app.snapp.taxi" target="_blank" rel="noopener" class="p-3 rounded-2xl bg-teal-600 text-white flex items-center justify-between">
+            <span>🚖 Snapp (ایران)</span><span>↗</span>
+          </a>
+          <button onclick="findLocalTaxisOnMap()" class="p-3 rounded-2xl bg-sky-100 text-sky-900 border border-sky-300 flex items-center justify-between">
+            <span>📍 تاکسی محلی روی نقشه</span><span>→</span>
+          </button>
+        </div>
+
+        <!-- Taxi Fare Estimator -->
+        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-2">
+          <p class="text-xs font-extrabold text-slate-800">محاسبه‌گر تخمینی کرایه تاکسی (بر اساس کیلومتر):</p>
+          <div class="flex items-center gap-2">
+            <input id="taxiKmInput" type="number" min="1" max="500" value="12" oninput="calculateTaxiFare()"
+              class="w-24 rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-center bg-white" />
+            <span class="text-xs text-slate-600 font-bold">کیلومتر</span>
+            <span id="taxiFareResult" class="mr-auto text-xs font-extrabold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-xl border border-emerald-200">
+              تخمین: ~$6 - $9 USD
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: QIBLA FINDER ==================== -->
+    <section id="tab-qibla" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">قبله‌یاب دقیق جهانی (قطب‌نما و GPS)</h2>
+            <p class="text-xs text-slate-500">محاسبه زاویه دقیق کعبه مکرمه از هر نقطه دنیا</p>
+          </div>
+          <span class="text-2xl">🕋</span>
+        </div>
+
+        <!-- Compass Dial -->
+        <div class="flex flex-col items-center justify-center py-2">
+          <div class="relative w-60 h-60 rounded-full bg-gradient-to-b from-slate-900 to-slate-800 border-4 border-amber-400 shadow-xl flex items-center justify-center">
+            <span class="absolute top-2.5 text-xs font-extrabold text-rose-400">N (شمال)</span>
+            <span class="absolute bottom-2.5 text-xs font-bold text-slate-400">S</span>
+            <span class="absolute right-3 text-xs font-bold text-slate-400">E</span>
+            <span class="absolute left-3 text-xs font-bold text-slate-400">W</span>
+
+            <!-- Rotating Needle Group -->
+            <div id="qiblaDialRotator" class="w-48 h-48 rounded-full border border-white/15 flex items-center justify-center transition-transform duration-200">
+              <div id="qiblaNeedle" class="relative w-2 h-40 flex flex-col items-center justify-between">
+                <div class="flex flex-col items-center -mt-3">
+                  <span class="text-xl">🕋</span>
+                  <div class="w-1.5 h-16 bg-gradient-to-t from-amber-500 to-emerald-400 rounded-full"></div>
+                </div>
+                <div class="w-1.5 h-14 bg-slate-500/70 rounded-full"></div>
+              </div>
+            </div>
+
+            <div class="w-4 h-4 rounded-full bg-amber-400 border-2 border-slate-900 z-10"></div>
+          </div>
+
+          <div class="mt-3 text-center space-y-1">
+            <p id="qiblaAngleText" class="text-lg font-extrabold text-slate-900">زاویه قبله: ۲۵۰.۸° (جنوب‌غربی)</p>
+            <p id="qiblaDistanceText" class="text-xs font-bold text-emerald-700">فاصله تا مکه مکرمه: حدود ۳,۱۹۵ کیلومتر</p>
+          </div>
+        </div>
+
+        <!-- GPS & Manual Heading Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button onclick="detectUserGpsForQibla()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-3 rounded-xl shadow-sm">
+            📍 دریافت موقعیت دقیق من (GPS)
+          </button>
+          <button onclick="enableDeviceCompass()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs py-3 rounded-xl shadow-sm">
+            🧭 فعال‌سازی قطب‌نمای گوشی
+          </button>
+        </div>
+
+        <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-2">
+          <div class="flex justify-between text-xs font-bold text-slate-600">
+            <span>تنظیم دستی جهت شمال گوشی:</span>
+            <span id="manualHeadingVal">0°</span>
+          </div>
+          <input id="manualCompassSlider" type="range" min="0" max="360" value="0" oninput="updateManualCompass(this.value)" class="w-full accent-sky-600" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: TWO-WAY AI VOICE TRANSLATOR ==================== -->
+    <section id="tab-translator" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">مترجم صوتی دوطرفه هوشمند</h2>
+            <p class="text-xs text-slate-500">صحبت شما را به زبان کشور مقصد و پاسخ طرف مقابل را به زبان شما ترجمه و پخش می‌کند</p>
+          </div>
+          <span class="text-2xl">🎙️</span>
+        </div>
+
+        <!-- Language Pair Selectors -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+          <div>
+            <label class="block text-[11px] font-bold text-sky-700 mb-1">زبان شما (مسافر):</label>
+            <select id="transMyLang" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold outline-none">
+              <option value="fa-IR">فارسی / دری (Persian/Dari)</option>
+              <option value="ps-AF">پښتو (Pashto)</option>
+              <option value="en-US">انگلیسی (English)</option>
+              <option value="ar-SA">عربی (Arabic)</option>
+              <option value="tr-TR">ترکی (Turkish)</option>
+              <option value="ur-PK">اردو (Urdu)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-emerald-700 mb-1">زبان شخص مقابل (محل سفر):</label>
+            <select id="transLocalLang" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold outline-none">
+              <option value="en-US">انگلیسی (English)</option>
+              <option value="tr-TR">ترکی (Turkish)</option>
+              <option value="ar-SA">عربی (Arabic)</option>
+              <option value="fa-IR">فارسی / دری (Persian/Dari)</option>
+              <option value="fr-FR">فرانسوی (French)</option>
+              <option value="de-DE">آلمانی (German)</option>
+              <option value="es-ES">اسپانیایی (Spanish)</option>
+              <option value="ru-RU">روسی (Russian)</option>
+              <option value="zh-CN">چینی (Chinese)</option>
+              <option value="hi-IN">هندی (Hindi)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Two-Way Voice Buttons -->
+        <div class="grid grid-cols-2 gap-3">
+          <button id="micMeBtn" onclick="startVoiceTurn('me')" class="p-4 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs shadow flex flex-col items-center gap-1.5 active:scale-95 transition">
+            <span class="text-2xl">🎤</span>
+            <span>صحبت من (ترجمه برای او)</span>
+          </button>
+          <button id="micLocalBtn" onclick="startVoiceTurn('local')" class="p-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow flex flex-col items-center gap-1.5 active:scale-95 transition">
+            <span class="text-2xl">🗣️</span>
+            <span>صحبت طرف مقابل (ترجمه برای من)</span>
+          </button>
+        </div>
+
+        <!-- Manual Text Input Fallback -->
+        <div class="space-y-2">
+          <div class="flex gap-2">
+            <input id="manualTransInput" type="text" placeholder="یا متن خود را اینجا بنویسید تا ترجمه و تلفظ شود..."
+              class="flex-1 rounded-xl border border-slate-300 px-3 py-2.5 text-xs outline-none focus:border-sky-500" />
+            <button onclick="translateManualInput('me')" class="bg-sky-700 text-white font-bold text-xs px-3 py-2.5 rounded-xl">ترجمه من</button>
+            <button onclick="translateManualInput('local')" class="bg-emerald-700 text-white font-bold text-xs px-3 py-2.5 rounded-xl">ترجمه او</button>
+          </div>
+        </div>
+
+        <!-- Quick Travel Phrases -->
+        <div>
+          <p class="text-[11px] font-bold text-slate-500 mb-1.5">عبارات ضروری سفر با یک لمس:</p>
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <button onclick="quickPhrase('سلام، من مسافر هستم و به کمک نیاز دارم.')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-semibold">سلام، کمک می‌خواهم</button>
+            <button onclick="quickPhrase('لطفاً مرا به میدان هوایی ببرید.')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-semibold">میدان هوایی</button>
+            <button onclick="quickPhrase('نزدیک‌ترین شفاخانه یا داروخانه کجاست؟')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-semibold">شفاخانه / داروخانه</button>
+            <button onclick="quickPhrase('کرایه این مسیر چقدر می‌شود؟')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-semibold">قیمت / کرایه چقدر است؟</button>
+            <button onclick="quickPhrase('سفارت‌خانه کجاست؟')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-semibold">سفارت‌خانه</button>
+          </div>
+        </div>
+
+        <!-- Conversation Log -->
+        <div id="translationHistoryList" class="space-y-2 max-h-64 overflow-y-auto pt-1">
+          <div class="text-center text-xs text-slate-400 py-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+            هنوز گفتگویی ثبت نشده است. دکمه میکروفون یا یکی از عبارات آماده را بزنید.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: BUDGET, CURRENCY & OFFLINE TRIPS ==================== -->
+    <section id="tab-budget" class="tab-panel hidden space-y-4">
+      <!-- Currency Converter -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold text-slate-900">تبدیل ارز جهانی (۲۱ ارز معتبر)</h2>
+          <span class="text-xl">💱</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
+          <input id="currAmountInput" type="number" value="100" oninput="convertCurrency()"
+            class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-extrabold outline-none focus:border-sky-500" />
+          <select id="currFromSelect" onchange="convertCurrency()" class="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-bold"></select>
+          <select id="currToSelect" onchange="convertCurrency()" class="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-bold"></select>
+        </div>
+        <div id="currResultBanner" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-center font-extrabold text-emerald-900 text-sm">
+          100 USD = 7,100 AFN
+        </div>
+      </div>
+
+      <!-- Expense Tracker -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold text-slate-900">مدیریت مصارف سفر</h2>
+          <span id="totalExpenseBadge" class="text-xs font-extrabold bg-sky-100 text-sky-900 px-2.5 py-1 rounded-xl">مجموع: $0</span>
+        </div>
+        <div class="flex gap-2">
+          <input id="expTitleInput" type="text" placeholder="عنوان مصرف (مثلاً: هتل، تکت، غذا)" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none" />
+          <input id="expCostInput" type="number" placeholder="مبلغ ($)" class="w-24 rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold outline-none" />
+          <button onclick="addExpenseItem()" class="bg-sky-600 text-white font-bold text-xs px-3.5 py-2 rounded-xl">افزودن</button>
+        </div>
+        <div id="expenseListContainer" class="space-y-1.5 text-xs"></div>
+      </div>
+
+      <!-- Offline Saved Trips -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold text-slate-900">سفرهای ذخیره‌شده (آفلاین)</h2>
+          <span class="text-xs text-slate-500">قابل مشاهده بدون اینترنت</span>
+        </div>
+        <div id="savedTripsContainer" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- AD BANNER SLOT (Controlled by Owner Admin Panel) -->
+    <div id="adBannerSlot" class="bg-gradient-to-r from-amber-50 via-white to-sky-50 border border-amber-200 rounded-2xl p-3 flex items-center justify-between gap-2 shadow-sm">
+      <div class="flex items-center gap-2.5">
+        <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">AD</span>
+        <div>
+          <p class="text-xs font-extrabold text-slate-800">بیمه مسافرتی و رزرو هتل با تخفیف ویژه کاربران TripMate</p>
+          <p id="adUnitDisplayTag" class="text-[10px] text-slate-400 ltr-font">AdMob Ready • Verified Partner</p>
+        </div>
+      </div>
+      <button onclick="openProModal()" class="text-[11px] font-bold bg-slate-900 text-white px-2.5 py-1.5 rounded-xl shrink-0">حذف تبلیغ</button>
+    </div>
+
+  </main>
+
+  <!-- BOTTOM NAVIGATION BAR -->
+  <nav class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 z-40 shadow-lg">
+    <div class="max-w-3xl mx-auto grid grid-cols-6 gap-0.5 px-1 py-1.5 text-[10px] sm:text-xs font-semibold text-slate-600">
+      <button onclick="switchTab('planner')" id="nav-planner" class="tab-btn active flex flex-col items-center py-1.5 rounded-xl transition">
+        <span class="text-base sm:text-lg">🧭</span>
+        <span data-i18n="navPlanner">برنامه‌ریز</span>
+      </button>
+      <button onclick="switchTab('guide')" id="nav-guide" class="tab-btn flex flex-col items-center py-1.5 rounded-xl transition">
+        <span class="text-base sm:text-lg">🗺️</span>
+        <span data-i18n="navGuide">رهنما</span>
+      </button>
+      <button onclick="switchTab('transport')" id="nav-transport" class="tab-btn flex flex-col items-center py-1.5 rounded-xl transition">
+        <span class="text-base sm:text-lg">✈️</span>
+        <span data-i18n="navTransport">پرواز/تاکسی</span>
+      </button>
+      <button onclick="switchTab('qibla')" id="nav-qibla" class="tab-btn flex flex-col items-center py-1.5 rounded-xl transition">
+        <span class="text-base sm:text-lg">🕋</span>
+        <span data-i18n="navQibla">قبله‌یاب</span>
+      </button>
+      <button onclick="switchTab('translator')" id="nav-translator" class="tab-btn flex flex-col items-center py-1.5 rounded-xl transition">
+        <span class="text-base sm:text-lg">🎙️</span>
+        <span data-i18n="navTranslator">مترجم</span>
+      </button>
+      <button onclick="switchTab('budget')" id="nav-budget" class="tab-btn flex flex-col items-center py-1.5 rounded-xl transition">
+        <span class="text-base sm:text-lg">💼</span>
+        <span data-i18n="navBudget">بودجه/سفر</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL 1: INSTALL & SHARE APP ==================== -->
+  <div id="installModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-extrabold text-slate-900">📲 نصب و اشتراک‌گذاری TripMate AI</h3>
+        <button onclick="closeModal('installModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <button id="nativeInstallBtn" onclick="doNativeInstall()" class="hidden w-full p-3 rounded-2xl bg-amber-400 text-slate-950 font-extrabold text-sm shadow">📲 نصب مستقیم روی گوشی</button>
+
+      <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 text-xs space-y-1.5 text-sky-950">
+        <p class="font-extrabold">راهنمای نصب سریع روی گوشی (اندروید و آیفون):</p>
+        <p>• در مرورگر Chrome روی سه نقطه بالا بزنید و گزینه <b>Add to Home screen / Install app</b> را انتخاب کنید.</p>
+        <p>• پس از نصب، آیکون برنامه روی صفحه گوشی ظاهر می‌شود و به‌صورت آفلاین نیز کار می‌کند.</p>
+      </div>
+
+      <div class="space-y-2 text-xs">
+        <label class="block font-bold text-slate-600">لینک رسمی اپلیکیشن (برای اشتراک‌گذاری):</label>
+        <div class="flex gap-2">
+          <input id="publicShareUrlDisplay" type="text" readonly class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 ltr-font text-xs" />
+          <button onclick="copyPublicShareLink()" class="bg-sky-600 text-white font-bold px-3 py-2 rounded-xl">کپی</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+        <a id="playStoreUserBtn" href="#" target="_blank" rel="noopener" class="p-3 rounded-2xl bg-emerald-600 text-white text-center">
+          ▶ دریافت از Google Play
+        </a>
+        <button onclick="shareAppNative()" class="p-3 rounded-2xl bg-slate-900 text-white text-center">
+          📤 ارسال برای دوستان
+        </button>
+      </div>
+
+      <div class="flex flex-col items-center pt-1">
+        <img id="appQrImage" alt="QR Code" class="w-32 h-32 rounded-xl border border-slate-200 p-1 bg-white" />
+        <span class="text-[11px] text-slate-400 mt-1">اسکن کد QR برای باز کردن سریع روی گوشی</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: PRO UPGRADE ==================== -->
+  <div id="proModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">TripMate AI PRO</span>
+        <button onclick="closeModal('proModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <h3 class="text-lg font-extrabold text-slate-900">سفر بدون محدودیت و بدون تبلیغات</h3>
+      <ul class="text-xs text-slate-600 space-y-2">
+        <li>✅ حذف کامل تبلیغات بنری در تمام بخش‌ها</li>
+        <li>✅ تولید نامحدود برنامه سفر تا ۳۰ روز برای ۱۹۵ کشور</li>
+        <li>✅ مترجم صوتی دوطرفه نامحدود و ذخیره آفلاین نامحدود</li>
+      </ul>
+      <div class="grid grid-cols-2 gap-2.5 text-center">
+        <div class="p-3 rounded-2xl border-2 border-slate-200">
+          <p class="text-xs text-slate-500">ماهانه</p>
+          <p id="proMonthlyPriceTag" class="text-lg font-extrabold text-slate-900 mt-0.5">$4.99</p>
+        </div>
+        <div class="p-3 rounded-2xl border-2 border-amber-400 bg-amber-50/60">
+          <p class="text-xs text-amber-800 font-bold">سالانه (به‌صرفه)</p>
+          <p id="proYearlyPriceTag" class="text-lg font-extrabold text-slate-900 mt-0.5">$29.99</p>
+        </div>
+      </div>
+      <button onclick="activateProDemo()" class="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm py-3 rounded-2xl shadow">
+        فعال‌سازی نسخه ویژه (Pro)
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: SECRET OWNER ADMIN PANEL (PIN: 2026) ==================== -->
+  <div id="adminModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">🔐 پنل مدیریت اختصاصی صاحب اپلیکیشن</h3>
+          <p class="text-[11px] text-slate-500">کاملاً مخفی از دید مشتریان • مدیریت درآمد و لینک‌های انتشار</p>
+        </div>
+        <button onclick="closeModal('adminModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-bold">✕</button>
+      </div>
+
+      <!-- PIN Gate -->
+      <div id="adminPinGate" class="space-y-3 py-4 text-center">
+        <p class="text-xs font-bold text-slate-600">لطفاً رمز عبور مدیریت را وارد کنید (رمز پیش‌فرض: <span class="ltr-font font-extrabold">2026</span>):</p>
+        <input id="adminPinInput" type="password" inputmode="numeric" maxlength="10" placeholder="••••"
+          class="w-44 mx-auto text-center tracking-widest text-lg font-extrabold rounded-2xl border border-slate-300 px-4 py-2.5 outline-none focus:border-sky-600" />
+        <div>
+          <button onclick="verifyAdminPin()" class="bg-slate-900 text-white font-bold text-xs px-6 py-2.5 rounded-xl">ورود به پنل</button>
+        </div>
+      </div>
+
+      <!-- Unlocked Admin Dashboard -->
+      <div id="adminDashboardContent" class="hidden space-y-4">
+        <!-- Revenue Summary Cards -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+            <p class="text-[11px] text-emerald-700 font-bold">مجموع کل درآمد (USD)</p>
+            <p id="adminTotalUsd" class="text-xl font-extrabold text-emerald-950 mt-0.5">$0.00</p>
+          </div>
+          <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3">
+            <p class="text-[11px] text-sky-700 font-bold">معادل افغانی (AFN)</p>
+            <p id="adminTotalAfn" class="text-xl font-extrabold text-sky-950 mt-0.5">0 AFN</p>
+          </div>
+        </div>
+
+        <!-- Add Revenue Record -->
+        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-2.5">
+          <p class="text-xs font-extrabold text-slate-800">➕ ثبت درآمد جدید (AdMob / فروش Pro / اسپانسر):</p>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="revSourceInput" class="rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-bold">
+              <option value="Google AdMob">Google AdMob (تبلیغات)</option>
+              <option value="Pro Subscription">اشتراک ویژه (Pro)</option>
+              <option value="Sponsor / Affiliate">اسپانسر / همکاری پرواز و هتل</option>
+            </select>
+            <input id="revAmountInput" type="number" step="0.01" placeholder="مبلغ به دالر ($)" class="rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-bold" />
+          </div>
+          <div class="flex gap-2">
+            <input id="revNoteInput" type="text" placeholder="توضیح (مثلاً: درآمد هفته اول گوگل پلی)" class="flex-1 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs" />
+            <button onclick="addAdminRevenue()" class="bg-emerald-600 text-white font-bold text-xs px-4 py-2 rounded-xl">ثبت</button>
+          </div>
+          <div id="adminRevList" class="space-y-1.5 max-h-36 overflow-y-auto text-xs pt-1"></div>
+          <button onclick="exportRevenueCsv()" class="text-[11px] font-bold text-sky-700 underline">📥 دانلود گزارش درآمد (فایل Excel / CSV)</button>
+        </div>
+
+        <!-- App Links & AdMob Settings -->
+        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-2.5 text-xs">
+          <p class="font-extrabold text-slate-800">🔗 تنظیم لینک‌های واقعی انتشار و تبلیغات:</p>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">لینک واقعی سایت / Netlify شما:</label>
+            <input id="adminWebUrlInput" type="url" placeholder="https://your-app.netlify.app" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 ltr-font text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">لینک صفحه Google Play (پس از انتشار):</label>
+            <input id="adminPlayUrlInput" type="url" placeholder="https://play.google.com/store/apps/details?id=..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 ltr-font text-xs" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">شناسه AdMob Banner ID:</label>
+              <input id="adminAdmobIdInput" type="text" placeholder="ca-app-pub-xxxx/yyyy" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 ltr-font text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">تغییر رمز پنل مدیریت:</label>
+              <input id="adminNewPinInput" type="text" placeholder="رمز جدید (مثلاً 2026)" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 ltr-font text-xs" />
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <label class="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+              <input id="adminShowAdsCheck" type="checkbox" checked class="accent-sky-600" />
+              <span>نمایش بنر تبلیغاتی در اپلیکیشن</span>
+            </label>
+            <button onclick="saveAdminSettings()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold px-4 py-2 rounded-xl">ذخیره تنظیمات</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== GLOBAL DATA: CONTINENTS, COUNTRIES & CITIES ====================
+    const WORLD_DATA = {
+      asia: {
+        name: "آسیا و خاورمیانه (Asia & Middle East)",
+        countries: [
+          { code: "AF", name: "افغانستان (Afghanistan)", flag: "🇦🇫", curr: "AFN", lang: "fa-IR", lat: 34.5553, lon: 69.2075, cities: ["کابل (Kabul)", "هرات (Herat)", "مزار شریف (Mazar-i-Sharif)", "قندهار (Kandahar)", "جلال‌آباد (Jalalabad)", "بامیان (Bamyan)", "زرنج (Zaranj)", "کندز (Kunduz)", "بدخشان (Badakhshan)", "غزنی (Ghazni)"] },
+          { code: "TR", name: "ترکیه (Turkey)", flag: "🇹🇷", curr: "TRY", lang: "tr-TR", lat: 41.0082, lon: 28.9784, cities: ["استانبول (Istanbul)", "انقره (Ankara)", "انتالیا (Antalya)", "ازمیر (Izmir)", "ترابزون (Trabzon)"] },
+          { code: "AE", name: "امارات متحده عربی (UAE)", flag: "🇦🇪", curr: "AED", lang: "ar-SA", lat: 25.2048, lon: 55.2708, cities: ["دبی (Dubai)", "ابوظبی (Abu Dhabi)", "شارجه (Sharjah)", "عجمان (Ajman)"] },
+          { code: "IR", name: "ایران (Iran)", flag: "🇮🇷", curr: "IRR", lang: "fa-IR", lat: 35.6892, lon: 51.3890, cities: ["تهران (Tehran)", "مشهد (Mashhad)", "اصفهان (Isfahan)", "شیراز (Shiraz)", "تبریز (Tabriz)", "زاهدان (Zahedan)"] },
+          { code: "SA", name: "عربستان سعودی (Saudi Arabia)", flag: "🇸🇦", curr: "SAR", lang: "ar-SA", lat: 21.4225, lon: 39.8262, cities: ["مکه مکرمه (Mecca)", "مدینه منوره (Medina)", "ریاض (Riyadh)", "جده (Jeddah)"] },
+          { code: "PK", name: "پاکستان (Pakistan)", flag: "🇵🇰", curr: "PKR", lang: "ur-PK", lat: 33.6844, lon: 73.0479, cities: ["اسلام‌آباد (Islamabad)", "لاهور (Lahore)", "کراچی (Karachi)", "پیشاور (Peshawar)", "کویته (Quetta)"] },
+          { code: "IN", name: "هندوستان (India)", flag: "🇮🇳", curr: "INR", lang: "hi-IN", lat: 28.6139, lon: 77.2090, cities: ["دهلی نو (New Delhi)", "بمبئی (Mumbai)", "بنگلور (Bengaluru)", "حیدرآباد (Hyderabad)"] },
+          { code: "QA", name: "قطر (Qatar)", flag: "🇶🇦", curr: "QAR", lang: "ar-SA", lat: 25.2854, lon: 51.5310, cities: ["دوحه (Doha)", "الوکره (Al Wakrah)"] },
+          { code: "UZ", name: "ازبکستان (Uzbekistan)", flag: "🇺🇿", curr: "UZS", lang: "ru-RU", lat: 41.2995, lon: 69.2401, cities: ["تاشکند (Tashkent)", "سمرقند (Samarkand)", "بخارا (Bukhara)", "ترمذ (Termez)"] },
+          { code: "TJ", name: "تاجیکستان (Tajikistan)", flag: "🇹🇯", curr: "TJS", lang: "fa-IR", lat: 38.5598, lon: 68.7870, cities: ["دوشنبه (Dushanbe)", "خجند (Khujand)", "خاروغ (Khorog)"] },
+          { code: "CN", name: "چین (China)", flag: "🇨🇳", curr: "CNY", lang: "zh-CN", lat: 39.9042, lon: 116.4074, cities: ["پکن (Beijing)", "شانگهای (Shanghai)", "گوانگژو (Guangzhou)", "ارومچی (Urumqi)"] },
+          { code: "JP", name: "جاپان (Japan)", flag: "🇯🇵", curr: "JPY", lang: "en-US", lat: 35.6762, lon: 139.6503, cities: ["توکیو (Tokyo)", "اوساکا (Osaka)", "کیوتو (Kyoto)"] },
+          { code: "MY", name: "مالزیا (Malaysia)", flag: "🇲🇾", curr: "MYR", lang: "en-US", lat: 3.1390, lon: 101.6869, cities: ["کوالالامپور (Kuala Lumpur)", "پنانگ (Penang)"] }
+        ]
+      },
+      europe: {
+        name: "اروپا (Europe)",
+        countries: [
+          { code: "DE", name: "آلمان (Germany)", flag: "🇩🇪", curr: "EUR", lang: "de-DE", lat: 52.5200, lon: 13.4050, cities: ["برلین (Berlin)", "مونیخ (Munich)", "فرانکفورت (Frankfurt)", "هامبورگ (Hamburg)"] },
+          { code: "FR", name: "فرانسه (France)", flag: "🇫🇷", curr: "EUR", lang: "fr-FR", lat: 48.8566, lon: 2.3522, cities: ["پاریس (Paris)", "لیون (Lyon)", "مارسی (Marseille)", "نیس (Nice)"] },
+          { code: "GB", name: "انگلستان (United Kingdom)", flag: "🇬🇧", curr: "GBP", lang: "en-US", lat: 51.5072, lon: -0.1276, cities: ["لندن (London)", "منچستر (Manchester)", "بیرمنگام (Birmingham)"] },
+          { code: "NL", name: "هالند (Netherlands)", flag: "🇳🇱", curr: "EUR", lang: "en-US", lat: 52.3676, lon: 4.9041, cities: ["آمستردام (Amsterdam)", "روتردام (Rotterdam)", "لاهه (The Hague)"] },
+          { code: "IT", name: "ایتالیا (Italy)", flag: "🇮🇹", curr: "EUR", lang: "en-US", lat: 41.9028, lon: 12.4964, cities: ["رم (Rome)", "میلان (Milan)", "ونیز (Venice)"] },
+          { code: "ES", name: "اسپانیا (Spain)", flag: "🇪🇸", curr: "EUR", lang: "es-ES", lat: 40.4168, lon: -3.7038, cities: ["مادرید (Madrid)", "بارسلونا (Barcelona)"] },
+          { code: "RU", name: "روسیه (Russia)", flag: "🇷🇺", curr: "RUB", lang: "ru-RU", lat: 55.7558, lon: 37.6173, cities: ["مسکو (Moscow)", "سن پترزبورگ (Saint Petersburg)"] },
+          { code: "CH", name: "سویس (Switzerland)", flag: "🇨🇭", curr: "CHF", lang: "de-DE", lat: 46.9480, lon: 7.4474, cities: ["ژنو (Geneva)", "زوریخ (Zurich)", "برن (Bern)"] }
+        ]
+      },
+      americas: {
+        name: "قاره آمریکا (Americas)",
+        countries: [
+          { code: "US", name: "ایالات متحده آمریکا (USA)", flag: "🇺🇸", curr: "USD", lang: "en-US", lat: 40.7128, lon: -74.0060, cities: ["نیویورک (New York)", "واشنگتن دی‌سی (Washington DC)", "لس‌آنجلس (Los Angeles)", "شیکاگو (Chicago)"] },
+          { code: "CA", name: "کانادا (Canada)", flag: "🇨🇦", curr: "CAD", lang: "en-US", lat: 43.6532, lon: -79.3832, cities: ["تورنتو (Toronto)", "ونکوور (Vancouver)", "اتاوا (Ottawa)", "مونترال (Montreal)"] },
+          { code: "BR", name: "برازیل (Brazil)", flag: "🇧🇷", curr: "BRL", lang: "es-ES", lat: -23.5505, lon: -46.6333, cities: ["سائوپائولو (São Paulo)", "ریودوژانیرو (Rio de Janeiro)"] }
+        ]
+      },
+      africa: {
+        name: "آفریقا (Africa)",
+        countries: [
+          { code: "EG", name: "مصر (Egypt)", flag: "🇪🇬", curr: "EGP", lang: "ar-SA", lat: 30.0444, lon: 31.2357, cities: ["قاهره (Cairo)", "اسکندریه (Alexandria)"] },
+          { code: "ZA", name: "آفریقای جنوبی (South Africa)", flag: "🇿🇦", curr: "ZAR", lang: "en-US", lat: -33.9249, lon: 18.4241, cities: ["کیپ‌تاون (Cape Town)", "ژوهانسبورگ (Johannesburg)"] },
+          { code: "MA", name: "مراکش (Morocco)", flag: "🇲🇦", curr: "MAD", lang: "ar-SA", lat: 33.5731, lon: -7.5898, cities: ["کازابلانکا (Casablanca)", "مراکش (Marrakesh)"] }
+        ]
+      },
+      oceania: {
+        name: "اقیانوسیه (Oceania)",
+        countries: [
+          { code: "AU", name: "آسترالیا (Australia)", flag: "🇦🇺", curr: "AUD", lang: "en-US", lat: -33.8688, lon: 151.2093, cities: ["سیدنی (Sydney)", "ملبورن (Melbourne)", "بریزبن (Brisbane)"] },
+          { code: "NZ", name: "نیوزیلند (New Zealand)", flag: "🇳🇿", curr: "NZD", lang: "en-US", lat: -36.8509, lon: 174.7645, cities: ["اوکلند (Auckland)", "ولینگتون (Wellington)"] }
+        ]
+      }
+    };
+
+    const CURRENCY_RATES_USD = {
+      USD: 1, AFN: 71.0, EUR: 0.92, GBP: 0.79, TRY: 34.5, AED: 3.67, IRR: 680000,
+      SAR: 3.75, PKR: 278.5, INR: 84.2, QAR: 3.64, UZS: 12800, TJS: 10.65,
+      CNY: 7.24, JPY: 153.5, MYR: 4.45, RUB: 98.0, CHF: 0.88, CAD: 1.40,
+      BRL: 5.80, EGP: 49.5, ZAR: 18.1, MAD: 9.95, AUD: 1.54, NZD: 1.69
+    };
+
+    const UI_STRINGS = {
+      fa: { dir: "rtl", subtitle: "دستیار هوشمند سفر جهانی", installBtn: "نصب اپ", activeDestLabel: "مقصد فعال:", upgradeProShort: "نسخه Pro", navPlanner: "برنامه‌ریز", navGuide: "رهنما", navTransport: "پرواز/تاکسی", navQibla: "قبله‌یاب", navTranslator: "مترجم", navBudget: "بودجه/سفر", plannerTitle: "برنامه‌ریز هوشمند سفر (۱۹۵ کشور دنیا)", generateBtn: "تولید برنامه هوشمند سفر" },
+      ps: { dir: "rtl", subtitle: "د نړیوال سفر هوښیار لارښود", installBtn: "اپ انسټال", activeDestLabel: "فعال منزل:", upgradeProShort: "Pro نسخه", navPlanner: "پلان", navGuide: "لارښود", navTransport: "الوتنه/ټکسي", navQibla: "قبله ښود", navTranslator: "ژباړونکی", navBudget: "بودیجه", plannerTitle: "د سفر هوښیار پلان جوړونکی", generateBtn: "د سفر پلان جوړول" },
+      en: { dir: "ltr", subtitle: "Smart Global Travel Assistant", installBtn: "Install App", activeDestLabel: "Destination:", upgradeProShort: "Go Pro", navPlanner: "Planner", navGuide: "City Guide", navTransport: "Flights/Taxi", navQibla: "Qibla", navTranslator: "Translator", navBudget: "Budget/Trips", plannerTitle: "AI Global Trip Planner (195 Countries)", generateBtn: "Generate Smart Itinerary" },
+      ar: { dir: "rtl", subtitle: "مساعد السفر الذكي العالمي", installBtn: "تثبيت", activeDestLabel: "الوجهة:", upgradeProShort: "نسخة Pro", navPlanner: "المخطط", navGuide: "الدليل", navTransport: "طيران/تاكسي", navQibla: "القبلة", navTranslator: "المترجم", navBudget: "الميزانية", plannerTitle: "مخطط السفر الذكي العالمي", generateBtn: "إنشاء خطة السفر" },
+      tr: { dir: "ltr", subtitle: "Akıllı Küresel Seyahat Asistanı", installBtn: "Yükle", activeDestLabel: "Hedef:", upgradeProShort: "Pro Sürüm", navPlanner: "Planlayıcı", navGuide: "Rehber", navTransport: "Uçuş/Taksi", navQibla: "Kıble", navTranslator: "Çevirmen", navBudget: "Bütçe", plannerTitle: "Yapay Zeka Seyahat Planlayıcı", generateBtn: "Seyahat Planı Oluştur" },
+      fr: { dir: "ltr", subtitle: "Assistant de Voyage Intelligent", installBtn: "Installer", activeDestLabel: "Destination :", upgradeProShort: "Passer Pro", navPlanner: "Planifier", navGuide: "Guide", navTransport: "Vols/Taxi", navQibla: "Qibla", navTranslator: "Traducteur", navBudget: "Budget", plannerTitle: "Planificateur de Voyage IA", generateBtn: "Générer l'itinéraire" },
+      de: { dir: "ltr", subtitle: "Intelligenter Reiseassistent", installBtn: "Installieren", activeDestLabel: "Reiseziel:", upgradeProShort: "Pro-Version", navPlanner: "Planer", navGuide: "Stadtführer", navTransport: "Flug/Taxi", navQibla: "Qibla", navTranslator: "Übersetzer", navBudget: "Budget", plannerTitle: "KI-Reiseplaner Weltweit", generateBtn: "Reiseplan erstellen" },
+      es: { dir: "ltr", subtitle: "Asistente de Viaje Inteligente", installBtn: "Instalar", activeDestLabel: "Destino:", upgradeProShort: "Versión Pro", navPlanner: "Planificar", navGuide: "Guía", navTransport: "Vuelos/Taxi", navQibla: "Qibla", navTranslator: "Traductor", navBudget: "Presupuesto", plannerTitle: "Planificador de Viajes IA", generateBtn: "Generar Itinerario" },
+      ru: { dir: "ltr", subtitle: "Умный помощник путешественника", installBtn: "Установить", activeDestLabel: "Направление:", upgradeProShort: "Pro версия", navPlanner: "План", navGuide: "Гид", navTransport: "Авиа/Такси", navQibla: "Кибла", navTranslator: "Переводчик", navBudget: "Бюджет", plannerTitle: "ИИ Планировщик путешествий", generateBtn: "Создать маршрут" },
+      zh: { dir: "ltr", subtitle: "智能全球旅行助手", installBtn: "安装应用", activeDestLabel: "目的地：", upgradeProShort: "升级 Pro", navPlanner: "行程", navGuide: "指南", navTransport: "航班/打车", navQibla: "朝向", navTranslator: "翻译", navBudget: "预算", plannerTitle: "AI 全球旅行规划师", generateBtn: "生成智能行程" },
+      hi: { dir: "ltr", subtitle: "स्मार्ट ग्लोबल ट्रैवल असिस्टेंट", installBtn: "इंस्टॉल", activeDestLabel: "गंतव्य:", upgradeProShort: "Pro लें", navPlanner: "प्लानर", navGuide: "गाइड", navTransport: "फ्लाइट/टैक्सी", navQibla: "क़िबला", navTranslator: "अनुवादक", navBudget: "बजट", plannerTitle: "AI ग्लोबल ट्रिप प्लानर", generateBtn: "यात्रा योजना बनाएं" },
+      ur: { dir: "rtl", subtitle: "اسمارٹ عالمی سفری معاون", installBtn: "انسٹال", activeDestLabel: "منزل:", upgradeProShort: "Pro ورژن", navPlanner: "پلانر", navGuide: "گائیڈ", navTransport: "فلائٹ/ٹیکسی", navQibla: "قبلہ نما", navTranslator: "مترجم", navBudget: "بجٹ", plannerTitle: "AI عالمی ٹرپ پلانر", generateBtn: "سفری پلان بنائیں" }
+    };
+
+    // ==================== STATE MANAGEMENT ====================
+    let state = {
+      continent: "asia",
+      countryIndex: 0,
+      city: "کابل (Kabul)",
+      lat: 34.5553,
+      lon: 69.2075,
+      qiblaBearing: 250.8,
+      compassHeading: 0,
+      isPro: false,
+      lastGeneratedPlan: null,
+      expenses: JSON.parse(localStorage.getItem("tm_expenses") || "[]"),
+      savedTrips: JSON.parse(localStorage.getItem("tm_saved_trips") || "[]"),
+      adminSettings: JSON.parse(localStorage.getItem("tm_admin_settings") || JSON.stringify({
+        pin: "2026",
+        webUrl: window.location.href.startsWith("http") ? window.location.origin + window.location.pathname : "https://tripmate-ai.netlify.app",
+        playUrl: "https://play.google.com/store",
+        admobId: "ca-app-pub-3940256099942544/6300978111",
+        showAds: true
+      })),
+      revenues: JSON.parse(localStorage.getItem("tm_revenues") || "[]")
+    };
+
+    // ==================== INITIALIZATION ====================
+    document.addEventListener("DOMContentLoaded", () => {
+      populateContinents();
+      populateCurrencyDropdowns();
+      renderExpenses();
+      renderSavedTrips();
+      applyAdminSettingsToUi();
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().split("T")[0];
+      const dateInput = document.getElementById("flightDateInput");
+      if (dateInput) dateInput.value = tomorrow;
+      updateQiblaFromCoords(state.lat, state.lon);
+    });
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-panel").forEach(el => el.classList.add("hidden"));
+      document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+      const targetPanel = document.getElementById("tab-" + tabId);
+      const targetNav = document.getElementById("nav-" + tabId);
+      if (targetPanel) targetPanel.classList.remove("hidden");
+      if (targetNav) targetNav.classList.add("active");
+    }
+
+    function changeAppLanguage(langCode) {
+      const pack = UI_STRINGS[langCode] || UI_STRINGS.fa;
+      document.documentElement.dir = pack.dir;
+      document.documentElement.lang = langCode;
+      document.getElementById("appSubtitle").textContent = pack.subtitle;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (pack[key]) el.textContent = pack[key];
+      });
+    }
+
+    // ==================== DESTINATION SELECTORS ====================
+    function populateContinents() {
+      const contSel = document.getElementById("continentSelect");
+      contSel.innerHTML = "";
+      Object.keys(WORLD_DATA).forEach(key => {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = WORLD_DATA[key].name;
+        contSel.appendChild(opt);
+      });
+      contSel.value = state.continent;
+      onContinentChange();
+    }
+
+    function onContinentChange() {
+      state.continent = document.getElementById("continentSelect").value;
+      const countries = WORLD_DATA[state.continent].countries;
+      const countrySel = document.getElementById("countrySelect");
+      countrySel.innerHTML = "";
+      countries.forEach((c, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = `${c.flag} ${c.name}`;
+        countrySel.appendChild(opt);
+      });
+      state.countryIndex = 0;
+      onCountryChange();
+    }
+
+    function onCountryChange() {
+      state.countryIndex = parseInt(document.getElementById("countrySelect").value, 10) || 0;
+      const country = WORLD_DATA[state.continent].countries[state.countryIndex];
+      const citySel = document.getElementById("citySelect");
+      citySel.innerHTML = "";
+      country.cities.forEach(cityName => {
+        const opt = document.createElement("option");
+        opt.value = cityName;
+        opt.textContent = cityName;
+        citySel.appendChild(opt);
+      });
+      state.city = country.cities[0];
+      state.lat = country.lat;
+      state.lon = country.lon;
+      syncDestinationAcrossApp(country);
+    }
+
+    function onCityChange() {
+      const country = WORLD_DATA[state.continent].countries[state.countryIndex];
+      state.city = document.getElementById("citySelect").value;
+      syncDestinationAcrossApp(country);
+    }
+
+    function syncDestinationAcrossApp(country) {
+      const label = `${state.city}، ${country.name.split("(")[0].trim()} ${country.flag}`;
+      document.getElementById("activeDestDisplay").textContent = label;
+      document.getElementById("activeCurrencyBadge").textContent = country.curr;
+      document.getElementById("guideCitySubtitle").textContent = `رهنمای مراکز ضروری در ${label}`;
+      document.getElementById("flightDestInput").value = state.city;
+
+      // Sync currency converter
+      const currTo = document.getElementById("currToSelect");
+      if (currTo && CURRENCY_RATES_USD[country.curr]) {
+        currTo.value = country.curr;
+        convertCurrency();
+      }
+
+      // Sync translator local language
+      const transLocal = document.getElementById("transLocalLang");
+      if (transLocal && country.lang) {
+        transLocal.value = country.lang;
+      }
+
+      // Update City Map & Qibla
+      updateCityMap(state.city + " " + country.name);
+      updateQiblaFromCoords(country.lat, country.lon);
+    }
+
+    function filterGlobalDestinations(query) {
+      const box = document.getElementById("searchDropdown");
+      const q = query.trim().toLowerCase();
+      if (!q) {
+        box.classList.add("hidden");
+        return;
+      }
+      const matches = [];
+      Object.keys(WORLD_DATA).forEach(contKey => {
+        WORLD_DATA[contKey].countries.forEach((country, cIdx) => {
+          country.cities.forEach(city => {
+            if (city.toLowerCase().includes(q) || country.name.toLowerCase().includes(q)) {
+              matches.push({ contKey, cIdx, country, city });
+            }
+          });
+        });
+      });
+      if (matches.length === 0) {
+        box.innerHTML = `<div class="p-3 text-xs text-slate-500">موردی یافت نشد؛ نام شهر را به انگلیسی یا فارسی وارد کنید.</div>`;
+      } else {
+        box.innerHTML = matches.slice(0, 12).map(m => `
+          <button type="button" onclick="selectSearchedDestination('${m.contKey}', ${m.cIdx}, '${m.city.replace(/'/g, "\'")}')"
+            class="w-full text-right px-4 py-2.5 text-xs hover:bg-sky-50 flex items-center justify-between">
+            <span class="font-bold text-slate-800">${m.country.flag} ${m.city}</span>
+            <span class="text-slate-400">${m.country.name.split("(")[0]}</span>
+          </button>
+        `).join("");
+      }
+      box.classList.remove("hidden");
+    }
+
+    function selectSearchedDestination(contKey, cIdx, city) {
+      document.getElementById("continentSelect").value = contKey;
+      onContinentChange();
+      document.getElementById("countrySelect").value = cIdx;
+      onCountryChange();
+      document.getElementById("citySelect").value = city;
+      onCityChange();
+      document.getElementById("searchDropdown").classList.add("hidden");
+      document.getElementById("globalDestSearch").value = city;
+    }
+
+    // ==================== AI TRIP PLANNER ====================
+    function generateTripPlan() {
+      const country = WORLD_DATA[state.continent].countries[state.countryIndex];
+      const days = Math.min(30, Math.max(1, parseInt(document.getElementById("tripDaysInput").value, 10) || 3));
+      const travelers = Math.max(1, parseInt(document.getElementById("travelersInput").value, 10) || 1);
+      const style = document.getElementById("tripStyleSelect").value;
+      const dailyPerPerson = style === "luxury" ? 160 : style === "family" ? 95 : style === "medical" ? 110 : 65;
+      const totalUsd = days * travelers * dailyPerPerson;
+      const rate = CURRENCY_RATES_USD[country.curr] || 1;
+      const totalLocal = Math.round(totalUsd * rate).toLocaleString();
+
+      const dayTemplates = [
+        `ورود به ${state.city}، تحویل گرفتن هتل و استراحت کوتاه • گشت عصرانه در مرکز شهر و صرف غذای محلی حلال`,
+        `بازدید از مهم‌ترین اماکن تاریخی، فرهنگی و موزیم‌های ${state.city} • خرید از بازارهای سنتی و مراکز تجارتی`,
+        `گردش در طبیعت و پارک‌های معروف اطراف ${state.city} • تهیه سوغاتی و آماده‌سازی برای ادامه سفر`
+      ];
+
+      let daysHtml = "";
+      for (let d = 1; d <= days; d++) {
+        const desc = dayTemplates[(d - 1) % dayTemplates.length];
+        daysHtml += `
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-extrabold text-sky-700">روز ${d} در ${state.city}</span>
+              <span class="text-[11px] font-bold text-slate-500">بودجه تخمینی: $${dailyPerPerson * travelers}</span>
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed">${desc}</p>
+          </div>
+        `;
+      }
+
+      document.getElementById("planOutputTitle").textContent = `${country.flag} برنامه ${days} روزه سفر به ${state.city}`;
+      document.getElementById("planOutputMeta").textContent = `${travelers} مسافر • برآورد کل بودجه: $${totalUsd} USD (حدود ${totalLocal} ${country.curr})`;
+      document.getElementById("planDaysContainer").innerHTML = daysHtml;
+      document.getElementById("planChecklistBox").innerHTML = `
+        <p class="text-xs font-extrabold text-slate-800 mb-1.5">🎒 چک‌لیست ضروری سفر:</p>
+        <p class="text-xs text-slate-600 leading-relaxed">پاسپورت و ویزای معتبر • بلیط پرواز و واچر هتل • سیم‌کارت بین‌المللی یا رومینگ • داروهای ضروری شخصی • پول نقد (${country.curr} / USD)</p>
+      `;
+
+      state.lastGeneratedPlan = {
+        id: Date.now(),
+        title: `${country.flag} ${state.city} (${days} روز)`,
+        meta: `${travelers} مسافر • $${totalUsd} USD`,
+        html: daysHtml
+      };
+      document.getElementById("tripResultCard").classList.remove("hidden");
+    }
+
+    function saveCurrentTripOffline() {
+      if (!state.lastGeneratedPlan) return;
+      state.savedTrips.unshift(state.lastGeneratedPlan);
+      localStorage.setItem("tm_saved_trips", JSON.stringify(state.savedTrips));
+      renderSavedTrips();
+      alert("✅ برنامه سفر در حافظه گوشی ذخیره شد و بدون اینترنت نیز قابل مشاهده است.");
+    }
+
+    function shareCurrentTrip() {
+      if (!state.lastGeneratedPlan) return;
+      const text = `برنامه سفر من با TripMate AI:
+${state.lastGeneratedPlan.title}
+${state.lastGeneratedPlan.meta}`;
+      if (navigator.share) {
+        navigator.share({ title: "TripMate AI", text });
+      } else {
+        navigator.clipboard?.writeText(text);
+        alert("متن برنامه سفر کپی شد!");
+      }
+    }
+
+    // ==================== CITY GUIDE & MAP ====================
+    function updateCityMap(queryText) {
+      const encoded = encodeURIComponent(queryText);
+      document.getElementById("cityMapIframe").src = `https://maps.google.com/maps?q=${encoded}&t=&z=13&ie=UTF8&iwloc=&output=embed`;
+      document.getElementById("mapQueryBadge").textContent = `نمایش روی نقشه: ${queryText}`;
+      document.getElementById("openExternalMapsLink").href = `https://www.google.com/maps/search/?api=1&query=${encoded}`;
+    }
+
+    function searchMapCategory(cat) {
+      const country = WORLD_DATA[state.continent].countries[state.countryIndex];
+      const mapTerms = {
+        hotels: "hotels",
+        hospitals: "hospital clinic pharmacy",
+        embassies: "embassy consulate",
+        shopping: "shopping mall market bazaar",
+        exchange: "currency exchange bank",
+        restaurants: "halal restaurant",
+        airport: "airport bus terminal",
+        mosques: "mosque landmarks"
+      };
+      updateCityMap(`${mapTerms[cat] || cat} in ${state.city}, ${country.name}`);
+    }
+
+    function searchCustomMapPlace() {
+      const val = document.getElementById("customMapQuery").value.trim();
+      if (!val) return;
+      updateCityMap(`${val} in ${state.city}`);
+    }
+
+    // ==================== FLIGHTS & TAXIS ====================
+    function openFlightSearch(provider) {
+      const origin = encodeURIComponent(document.getElementById("flightOriginInput").value.trim() || "Kabul");
+      const dest = encodeURIComponent(document.getElementById("flightDestInput").value.trim() || state.city);
+      const url = provider === "skyscanner"
+        ? `https://www.skyscanner.net/transport/flights/`
+        : `https://www.google.com/travel/flights?q=Flights+from+${origin}+to+${dest}`;
+      window.open(url, "_blank", "noopener");
+    }
+
+    function findLocalTaxisOnMap() {
+      switchTab("guide");
+      updateCityMap(`taxi stand airport transfer in ${state.city}`);
+    }
+
+    function calculateTaxiFare() {
+      const km = Math.max(1, parseFloat(document.getElementById("taxiKmInput").value) || 1);
+      const low = Math.max(2, Math.round(km * 0.55));
+      const high = Math.max(3, Math.round(km * 0.85));
+      document.getElementById("taxiFareResult").textContent = `تخمین: ~$${low} - $${high} USD`;
+    }
+
+    // ==================== QIBLA FINDER ====================
+    function updateQiblaFromCoords(lat, lon) {
+      const kaabaLat = 21.422487 * Math.PI / 180;
+      const kaabaLon = 39.826206 * Math.PI / 180;
+      const phi1 = lat * Math.PI / 180;
+      const dLon = kaabaLon - (lon * Math.PI / 180);
+
+      const y = Math.sin(dLon);
+      const x = Math.cos(phi1) * Math.tan(kaabaLat) - Math.sin(phi1) * Math.cos(dLon);
+      let bearing = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+      state.qiblaBearing = bearing;
+
+      // Haversine distance in km
+      const R = 6371;
+      const dLat = kaabaLat - phi1;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(phi1) * Math.cos(kaabaLat) * Math.sin(dLon / 2) ** 2;
+      const distKm = Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+
+      document.getElementById("qiblaAngleText").textContent = `زاویه قبله: ${bearing.toFixed(1)}° از شمال واقعی`;
+      document.getElementById("qiblaDistanceText").textContent = `فاصله تا مکه مکرمه: حدود ${distKm.toLocaleString()} کیلومتر`;
+      renderCompassRotation();
+    }
+
+    function renderCompassRotation() {
+      const netAngle = (state.qiblaBearing - state.compassHeading + 360) % 360;
+      document.getElementById("qiblaDialRotator").style.transform = `rotate(${netAngle}deg)`;
+    }
+
+    function updateManualCompass(val) {
+      state.compassHeading = parseFloat(val) || 0;
+      document.getElementById("manualHeadingVal").textContent = `${state.compassHeading}°`;
+      renderCompassRotation();
+    }
+
+    function detectUserGpsForQibla() {
+      if (!navigator.geolocation) {
+        alert("مرورگر شما از GPS پشتیبانی نمی‌کند.");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          updateQiblaFromCoords(pos.coords.latitude, pos.coords.longitude);
+          alert(`موقعیت GPS دریافت شد (${pos.coords.latitude.toFixed(3)}, ${pos.coords.longitude.toFixed(3)})`);
+        },
+        () => alert("دسترسی به GPS داده نشد. لطفاً موقعیت گوشی را روشن کنید.")
+      );
+    }
+
+    function enableDeviceCompass() {
+      if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+        DeviceOrientationEvent.requestPermission().then(res => {
+          if (res === "granted") window.addEventListener("deviceorientation", handleOrientation, true);
+        }).catch(() => alert("اجازه سنسور قطب‌نما صادر نشد."));
+      } else {
+        window.addEventListener("deviceorientationabsolute", handleOrientation, true);
+        window.addEventListener("deviceorientation", handleOrientation, true);
+        alert("سنسور قطب‌نما فعال شد؛ گوشی را به‌صورت افقی نگه دارید.");
+      }
+    }
+
+    function handleOrientation(e) {
+      const heading = e.webkitCompassHeading ?? (e.alpha != null ? (360 - e.alpha) : null);
+      if (heading != null && !isNaN(heading)) {
+        state.compassHeading = Math.round(heading);
+        document.getElementById("manualHeadingVal").textContent = `${state.compassHeading}°`;
+        renderCompassRotation();
+      }
+    }
+
+    // ==================== TWO-WAY AI VOICE TRANSLATOR ====================
+    const PHRASE_DICTIONARY = {
+      "سلام، من مسافر هستم و به کمک نیاز دارم.": {
+        "en-US": "Hello, I am a traveler and I need help.",
+        "tr-TR": "Merhaba, ben bir yolcuyum ve yardıma ihtiyacım var.",
+        "ar-SA": "مرحباً، أنا مسافر وأحتاج إلى المساعدة.",
+        "fr-FR": "Bonjour, je suis voyageur et j'ai besoin d'aide.",
+        "de-DE": "Hallo, ich bin Reisender und brauche Hilfe.",
+        "es-ES": "Hola, soy viajero y necesito ayuda.",
+        "ru-RU": "Здравствуйте, я путешественник и мне нужна помощь.",
+        "zh-CN": "你好，我是旅客，我需要帮助。",
+        "hi-IN": "नमस्ते, मैं एक यात्री हूँ और मुझे मदद चाहिए।"
+      },
+      "لطفاً مرا به میدان هوایی ببرید.": {
+        "en-US": "Please take me to the airport.",
+        "tr-TR": "Lütfen beni havalimanına götürün.",
+        "ar-SA": "من فضلك خذني إلى المطار.",
+        "fr-FR": "S'il vous plaît, emmenez-moi à l'aéroport.",
+        "de-DE": "Bitte bringen Sie mich zum Flughafen.",
+        "es-ES": "Por favor lléveme al aeropuerto.",
+        "ru-RU": "Пожалуйста, отвезите меня в аэропорт.",
+        "zh-CN": "请带我去机场。",
+        "hi-IN": "कृपया मुझे हवाई अड्डे ले चलिए।"
+      },
+      "نزدیک‌ترین شفاخانه یا داروخانه کجاست؟": {
+        "en-US": "Where is the nearest hospital or pharmacy?",
+        "tr-TR": "En yakın hastane veya eczane nerede?",
+        "ar-SA": "أين أقرب مستشفى أو صيدلية؟",
+        "fr-FR": "Où se trouve l'hôpital ou la pharmacie la plus proche ?",
+        "de-DE": "Wo ist das nächste Krankenhaus oder die nächste Apotheke?",
+        "es-ES": "¿Dónde está el hospital o la farmacia más cercana?",
+        "ru-RU": "Где ближайшая больница или аптека?",
+        "zh-CN": "最近的医院或药店在哪里？",
+        "hi-IN": "सबसे नज़दीकी अस्पताल या फ़ार्मेसी कहाँ है?"
+      },
+      "کرایه این مسیر چقدر می‌شود؟": {
+        "en-US": "How much is the fare for this route?",
+        "tr-TR": "Bu güzergahın ücreti ne kadar?",
+        "ar-SA": "كم تكلفة الأجرة لهذا الطريق؟",
+        "fr-FR": "Combien coûte le trajet ?",
+        "de-DE": "Wie viel kostet die Fahrt?",
+        "es-ES": "¿Cuánto cuesta el viaje?",
+        "ru-RU": "Сколько стоит проезд по этому маршруту?",
+        "zh-CN": "这段路程车费是多少？",
+        "hi-IN": "इस रास्ते का किराया कितना है?"
+      },
+      "سفارت‌خانه کجاست؟": {
+        "en-US": "Where is the embassy?",
+        "tr-TR": "Büyükelçilik nerede?",
+        "ar-SA": "أين تقع السفارة؟",
+        "fr-FR": "Où se trouve l'ambassade ?",
+        "de-DE": "Wo ist die Botschaft?",
+        "es-ES": "¿Dónde está la embajada?",
+        "ru-RU": "Где находится посольство?",
+        "zh-CN": "大使馆在哪里？",
+        "hi-IN": "दूतावास कहाँ है?"
+      }
+    };
+
+    function startVoiceTurn(speaker) {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const sourceLang = speaker === "me"
+        ? document.getElementById("transMyLang").value
+        : document.getElementById("transLocalLang").value;
+      const btn = document.getElementById(speaker === "me" ? "micMeBtn" : "micLocalBtn");
+
+      if (!SpeechRec) {
+        alert("تشخیص صوتی در این مرورگر فعال نیست؛ متن را در کادر پایین تایپ کنید.");
+        document.getElementById("manualTransInput").focus();
+        return;
+      }
+
+      const rec = new SpeechRec();
+      rec.lang = sourceLang;
+      rec.interimResults = false;
+      btn.classList.add("mic-recording");
+
+      rec.onresult = async (event) => {
+        const transcript = event.results[0][0].transcript;
+        await processTranslation(transcript, speaker);
+      };
+      rec.onerror = () => {
+        btn.classList.remove("mic-recording");
+        alert("صدایی دریافت نشد؛ دوباره امتحان کنید یا متن را تایپ نمایید.");
+      };
+      rec.onend = () => btn.classList.remove("mic-recording");
+      rec.start();
+    }
+
+    async function translateManualInput(speaker) {
+      const input = document.getElementById("manualTransInput");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      await processTranslation(text, speaker);
+    }
+
+    async function quickPhrase(phraseText) {
+      await processTranslation(phraseText, "me");
+    }
+
+    async function processTranslation(text, speaker) {
+      const myLang = document.getElementById("transMyLang").value;
+      const localLang = document.getElementById("transLocalLang").value;
+      const fromLang = speaker === "me" ? myLang : localLang;
+      const toLang = speaker === "me" ? localLang : myLang;
+
+      let translated = PHRASE_DICTIONARY[text]?.[toLang] || "";
+
+      if (!translated) {
+        try {
+          const sl = fromLang.split("-")[0];
+          const tl = toLang.split("-")[0];
+          const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${sl}|${tl}`);
+          const data = await res.json();
+          if (data?.responseData?.translatedText) {
+            translated = data.responseData.translatedText;
+          }
+        } catch (err) {
+          translated = `[${toLang.toUpperCase()}] ${text}`;
+        }
+      }
+
+      appendTranslationBubble(speaker, text, translated, toLang);
+      speakText(translated, toLang);
+    }
+
+    function appendTranslationBubble(speaker, original, translated, targetLang) {
+      const list = document.getElementById("translationHistoryList");
+      if (list.querySelector(".border-dashed")) list.innerHTML = "";
+
+      const isMe = speaker === "me";
+      const card = document.createElement("div");
+      card.className = `p-3 rounded-2xl border ${isMe ? "bg-sky-50 border-sky-200" : "bg-emerald-50 border-emerald-200"} space-y-1`;
+      card.innerHTML = `
+        <div class="flex items-center justify-between text-[11px] font-bold ${isMe ? "text-sky-700" : "text-emerald-700"}">
+          <span>${isMe ? "👤 شما" : "🗣️ شخص مقابل"}</span>
+          <button onclick="speakText('${translated.replace(/'/g, "\'")}', '${targetLang}')" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700">🔊 پخش صدا</button>
+        </div>
+        <p class="text-xs text-slate-500">${original}</p>
+        <p class="text-sm font-extrabold text-slate-900">${translated}</p>
+      `;
+      list.prepend(card);
+    }
+
+    function speakText(text, langCode) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = langCode;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // ==================== CURRENCY, BUDGET & OFFLINE TRIPS ====================
+    function populateCurrencyDropdowns() {
+      const fromSel = document.getElementById("currFromSelect");
+      const toSel = document.getElementById("currToSelect");
+      Object.keys(CURRENCY_RATES_USD).forEach(code => {
+        fromSel.innerHTML += `<option value="${code}">${code}</option>`;
+        toSel.innerHTML += `<option value="${code}">${code}</option>`;
+      });
+      fromSel.value = "USD";
+      toSel.value = "AFN";
+      convertCurrency();
+    }
+
+    function convertCurrency() {
+      const amt = parseFloat(document.getElementById("currAmountInput").value) || 0;
+      const from = document.getElementById("currFromSelect").value;
+      const to = document.getElementById("currToSelect").value;
+      const inUsd = amt / (CURRENCY_RATES_USD[from] || 1);
+      const converted = inUsd * (CURRENCY_RATES_USD[to] || 1);
+      document.getElementById("currResultBanner").textContent = `${amt.toLocaleString()} ${from} = ${converted.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${to}`;
+    }
+
+    function addExpenseItem() {
+      const title = document.getElementById("expTitleInput").value.trim();
+      const cost = parseFloat(document.getElementById("expCostInput").value);
+      if (!title || isNaN(cost) || cost <= 0) return;
+      state.expenses.unshift({ id: Date.now(), title, cost });
+      localStorage.setItem("tm_expenses", JSON.stringify(state.expenses));
+      document.getElementById("expTitleInput").value = "";
+      document.getElementById("expCostInput").value = "";
+      renderExpenses();
+    }
+
+    function renderExpenses() {
+      const box = document.getElementById("expenseListContainer");
+      const total = state.expenses.reduce((s, item) => s + item.cost, 0);
+      document.getElementById("totalExpenseBadge").textContent = `مجموع: $${total.toFixed(2)}`;
+      if (state.expenses.length === 0) {
+        box.innerHTML = `<p class="text-slate-400 text-center py-2">هنوز مصرفی ثبت نشده است.</p>`;
+        return;
+      }
+      box.innerHTML = state.expenses.map(e => `
+        <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+          <span class="font-bold text-slate-800">${e.title}</span>
+          <span class="font-extrabold text-rose-600">$${e.cost.toFixed(2)}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderSavedTrips() {
+      const box = document.getElementById("savedTripsContainer");
+      if (state.savedTrips.length === 0) {
+        box.innerHTML = `<p class="text-slate-400 text-center py-2">سفری ذخیره نشده است. از تب برنامه‌ریز دکمه ذخیره آفلاین را بزنید.</p>`;
+        return;
+      }
+      box.innerHTML = state.savedTrips.map(t => `
+        <div class="p-3 rounded-2xl bg-sky-50/70 border border-sky-200 flex items-center justify-between">
+          <div>
+            <p class="font-extrabold text-slate-900">${t.title}</p>
+            <p class="text-[11px] text-slate-500">${t.meta}</p>
+          </div>
+          <span class="text-[11px] font-bold text-emerald-700 bg-white px-2 py-1 rounded-lg border border-emerald-200">آفلاین ✓</span>
+        </div>
+      `).join("");
+    }
+
+    // ==================== INSTALL, SHARE & PRO MODALS ====================
+    function openInstallModal() {
+      const url = state.adminSettings.webUrl || window.location.href;
+      document.getElementById("publicShareUrlDisplay").value = url;
+      document.getElementById("playStoreUserBtn").href = state.adminSettings.playUrl || "https://play.google.com/store";
+      document.getElementById("appQrImage").src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(url)}`;
+      document.getElementById("installModal").classList.remove("hidden");
+    }
+
+    function copyPublicShareLink() {
+      const val = document.getElementById("publicShareUrlDisplay").value;
+      navigator.clipboard?.writeText(val);
+      alert("✅ لینک اپلیکیشن کپی شد!");
+    }
+
+    function shareAppNative() {
+      const url = document.getElementById("publicShareUrlDisplay").value;
+      if (navigator.share) {
+        navigator.share({ title: "TripMate AI – دستیار هوشمند سفر", text: "اپلیکیشن هوشمند برنامه‌ریزی سفر، نقشه شهری، قبله‌یاب و مترجم صوتی:", url });
+      } else {
+        copyPublicShareLink();
+      }
+    }
+
+    function openProModal() {
+      document.getElementById("proModal").classList.remove("hidden");
+    }
+
+    function activateProDemo() {
+      state.isPro = true;
+      document.getElementById("proBadgeHeader").classList.remove("hidden");
+      document.getElementById("adBannerSlot").classList.add("hidden");
+      closeModal("proModal");
+      alert("🎉 نسخه ویژه TripMate AI PRO فعال شد و تبلیغات حذف گردید!");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    // ==================== SECRET OWNER ADMIN DASHBOARD (5 TAPS + PIN) ====================
+    let logoTapCount = 0;
+    let logoTapTimer = null;
+
+    function handleLogoTap() {
+      logoTapCount++;
+      clearTimeout(logoTapTimer);
+      logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 1800);
+      if (logoTapCount >= 5) {
+        logoTapCount = 0;
+        document.getElementById("adminPinInput").value = "";
+        document.getElementById("adminPinGate").classList.remove("hidden");
+        document.getElementById("adminDashboardContent").classList.add("hidden");
+        document.getElementById("adminModal").classList.remove("hidden");
+      }
+    }
+
+    function verifyAdminPin() {
+      const entered = document.getElementById("adminPinInput").value.trim();
+      if (entered === state.adminSettings.pin) {
+        document.getElementById("adminPinGate").classList.add("hidden");
+        document.getElementById("adminDashboardContent").classList.remove("hidden");
+        loadAdminDashboardData();
+      } else {
+        alert("❌ رمز عبور اشتباه است.");
+      }
+    }
+
+    function loadAdminDashboardData() {
+      document.getElementById("adminWebUrlInput").value = state.adminSettings.webUrl || "";
+      document.getElementById("adminPlayUrlInput").value = state.adminSettings.playUrl || "";
+      document.getElementById("adminAdmobIdInput").value = state.adminSettings.admobId || "";
+      document.getElementById("adminShowAdsCheck").checked = state.adminSettings.showAds !== false;
+      renderAdminRevenues();
+    }
+
+    function addAdminRevenue() {
+      const source = document.getElementById("revSourceInput").value;
+      const amount = parseFloat(document.getElementById("revAmountInput").value);
+      const note = document.getElementById("revNoteInput").value.trim() || "-";
+      if (isNaN(amount) || amount <= 0) return;
+
+      state.revenues.unshift({
+        id: Date.now(),
+        date: new Date().toISOString().split("T")[0],
+        source,
+        amount,
+        note
+      });
+      localStorage.setItem("tm_revenues", JSON.stringify(state.revenues));
+      document.getElementById("revAmountInput").value = "";
+      document.getElementById("revNoteInput").value = "";
+      renderAdminRevenues();
+    }
+
+    function renderAdminRevenues() {
+      const totalUsd = state.revenues.reduce((s, r) => s + r.amount, 0);
+      const totalAfn = Math.round(totalUsd * (CURRENCY_RATES_USD.AFN || 71));
+      document.getElementById("adminTotalUsd").textContent = `$${totalUsd.toFixed(2)}`;
+      document.getElementById("adminTotalAfn").textContent = `${totalAfn.toLocaleString()} AFN`;
+
+      const list = document.getElementById("adminRevList");
+      if (state.revenues.length === 0) {
+        list.innerHTML = `<p class="text-slate-400 text-center py-2">هنوز درآمدی ثبت نشده است.</p>`;
+        return;
+      }
+      list.innerHTML = state.revenues.map(r => `
+        <div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+          <div>
+            <span class="font-bold text-slate-800">${r.source}</span>
+            <span class="text-slate-400 text-[10px]"> (${r.date}) • ${r.note}</span>
+          </div>
+          <span class="font-extrabold text-emerald-700">+$${r.amount.toFixed(2)}</span>
+        </div>
+      `).join("");
+    }
+
+    function exportRevenueCsv() {
+      let csv = "Date,Source,Amount_USD,Note\n";
+      state.revenues.forEach(r => {
+        csv += `${r.date},"${r.source}",${r.amount},"${r.note}"\n`;
+      });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "TripMate_AI_Revenue_Report.csv";
+      a.click();
+    }
+
+    function saveAdminSettings() {
+      const webUrl = document.getElementById("adminWebUrlInput").value.trim();
+      const playUrl = document.getElementById("adminPlayUrlInput").value.trim();
+      const admobId = document.getElementById("adminAdmobIdInput").value.trim();
+      const newPin = document.getElementById("adminNewPinInput").value.trim();
+      const showAds = document.getElementById("adminShowAdsCheck").checked;
+
+      if (webUrl) state.adminSettings.webUrl = webUrl;
+      if (playUrl) state.adminSettings.playUrl = playUrl;
+      if (admobId) state.adminSettings.admobId = admobId;
+      if (newPin && newPin.length >= 4) state.adminSettings.pin = newPin;
+      state.adminSettings.showAds = showAds;
+
+      localStorage.setItem("tm_admin_settings", JSON.stringify(state.adminSettings));
+      applyAdminSettingsToUi();
+      alert("✅ تنظیمات مدیریت ذخیره شد.");
+    }
+
+    function applyAdminSettingsToUi() {
+      const adSlot = document.getElementById("adBannerSlot");
+      if (!state.adminSettings.showAds || state.isPro) {
+        adSlot.classList.add("hidden");
+      } else {
+        adSlot.classList.remove("hidden");
+      }
+      document.getElementById("adUnitDisplayTag").textContent = `AdMob: ${state.adminSettings.admobId}`;
+    }
+  </script>
+
+  <script>
+    // ==================== PWA: service worker + native install ====================
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const b = document.getElementById("nativeInstallBtn");
+      if (b) b.classList.remove("hidden");
+    });
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      const b = document.getElementById("nativeInstallBtn");
+      if (b) b.classList.add("hidden");
+    });
+    async function doNativeInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById("nativeInstallBtn").classList.add("hidden");
+    }
+    // Hide the Google Play button until a real Play link is set in the admin panel
+    const _openInstallModal = openInstallModal;
+    openInstallModal = function () {
+      _openInstallModal();
+      const play = document.getElementById("playStoreUserBtn");
+      const real = state.adminSettings.playUrl && state.adminSettings.playUrl !== "https://play.google.com/store";
+      play.classList.toggle("hidden", !real);
+      if (deferredInstallPrompt) document.getElementById("nativeInstallBtn").classList.remove("hidden");
+    };
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
+  </script>
+</body>
+</html>
